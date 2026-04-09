@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Scheda — GreenTheory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0e0e0f;--surface:#161618;--surface2:#1e1e21;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0efe8;--muted:#7a7870;--hint:#44433f;
+  --a:#c8f080;--b:#80d4f0;--c:#f0b880;--red:#f07060;--green:#6fd98f;
+  --mac-bg:rgba(128,212,240,0.08);--mac-txt:#80d4f0;
+  --cav-bg:rgba(200,240,128,0.08);--cav-txt:#c8f080;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;line-height:1.6;min-height:100vh;padding-bottom:80px;}
+button,input,textarea{font-family:inherit;cursor:pointer;}
+input,textarea{cursor:text;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(14,14,15,0.97);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;z-index:100;}
+.bnav-btn{flex:1;padding:12px 4px 14px;border:none;background:none;color:var(--muted);font-size:10px;font-family:'DM Mono',monospace;letter-spacing:0.06em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color 0.15s;}
+.bnav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.bnav-btn.active{color:var(--a);}
+
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
+
+/* HEADER */
+.ph{padding:2rem 1.25rem 1rem;border-bottom:1px solid var(--border);}
+.ph-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
+.ph-title{font-size:24px;font-weight:600;letter-spacing:-0.02em;}
+.ph-title span{color:var(--a);}
+
+/* DAY TABS */
+.dtabs{display:flex;padding:0 1.25rem;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.dtabs::-webkit-scrollbar{display:none;}
+.dtab{flex-shrink:0;padding:12px 14px;font-size:12px;font-weight:500;color:var(--muted);border:none;background:none;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;}
+.dtab.da{color:var(--b);border-color:var(--b);}
+.dtab.db{color:var(--a);border-color:var(--a);}
+.dtab.dc{color:var(--c);border-color:var(--c);}
+.dcontent{display:none;padding:1rem 1.25rem 0;}
+.dcontent.active{display:block;}
+.warm-bar{font-size:11px;color:var(--muted);padding:7px 11px;background:var(--surface);border-radius:8px;border-left:2px solid var(--hint);margin-bottom:1rem;font-family:'DM Mono',monospace;}
+.col-hdr{display:grid;grid-template-columns:1fr 36px 50px 52px 62px;gap:4px;font-size:10px;color:var(--hint);text-align:center;letter-spacing:0.07em;text-transform:uppercase;font-family:'DM Mono',monospace;padding-bottom:5px;}
+.col-hdr span:first-child{text-align:left;}
+.ex-block{border-top:1px solid var(--border);}
+.ex-row{display:grid;grid-template-columns:1fr 36px 50px 52px 62px;gap:4px;align-items:center;padding:10px 0 5px;cursor:pointer;}
+.ex-name{font-size:13px;font-weight:500;color:var(--text);line-height:1.3;}
+.ex-tag{font-size:9px;font-weight:500;padding:1px 7px;border-radius:100px;display:inline-block;margin-top:3px;font-family:'DM Mono',monospace;letter-spacing:0.04em;}
+.tmac{background:var(--mac-bg);color:var(--mac-txt);border:1px solid rgba(128,212,240,0.15);}
+.tcav{background:var(--cav-bg);color:var(--cav-txt);border:1px solid rgba(200,240,128,0.15);}
+.ex-v{text-align:center;font-size:12px;color:var(--muted);}
+.ex-peso{text-align:center;font-size:11px;font-weight:600;color:var(--b);font-family:'DM Mono',monospace;}
+.ex-detail{display:none;padding-bottom:12px;}
+.ex-detail.open{display:block;}
+.dcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;}
+.dsec{font-size:10px;font-family:'DM Mono',monospace;color:var(--hint);letter-spacing:0.09em;text-transform:uppercase;margin:10px 0 3px;}
+.dsec:first-child{margin-top:0;}
+.dtxt{font-size:12px;color:var(--muted);line-height:1.55;}
+.dhow{font-size:12px;color:var(--text);line-height:1.55;}
+.dmus{font-size:11px;color:var(--hint);font-style:italic;}
+.yt-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;background:rgba(240,184,128,0.08);color:var(--c);border:1px solid rgba(240,184,128,0.18);border-radius:8px;font-size:11px;font-weight:500;text-decoration:none;}
+.cardio-note{margin-top:1rem;padding:9px 13px;background:var(--surface);border-radius:10px;border-left:2px solid var(--a);font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;}
+
+/* LOG */
+.log-sec{padding:1rem 1.25rem 0;}
+.lday-sel{display:flex;gap:8px;margin-bottom:1.25rem;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.lday-sel::-webkit-scrollbar{display:none;}
+.lday-btn{flex-shrink:0;padding:8px 16px;border-radius:100px;border:1px solid var(--border2);background:none;color:var(--muted);font-size:12px;font-weight:500;transition:all .2s;}
+.lday-btn.sa{background:rgba(128,212,240,0.12);color:var(--b);border-color:rgba(128,212,240,0.3);}
+.lday-btn.sb{background:rgba(200,240,128,0.1);color:var(--a);border-color:rgba(200,240,128,0.25);}
+.lday-btn.sc{background:rgba(240,184,128,0.1);color:var(--c);border-color:rgba(240,184,128,0.25);}
+.log-ex-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+.log-ex-name{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.log-series-grid{display:grid;grid-template-columns:24px 1fr 1fr;gap:6px;align-items:center;margin-bottom:8px;}
+.log-series-hdr{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-align:center;letter-spacing:0.05em;}
+.snum{font-family:'DM Mono',monospace;font-size:11px;color:var(--hint);text-align:center;}
+.log-input{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:14px;padding:8px 6px;width:100%;text-align:center;outline:none;transition:border-color .2s;}
+.log-input:focus{border-color:var(--b);}
+.log-input::placeholder{color:var(--hint);}
+.log-note{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--muted);font-size:12px;padding:8px 10px;width:100%;outline:none;resize:none;margin-top:4px;height:52px;transition:border-color .2s;}
+.log-note:focus{border-color:var(--b);color:var(--text);}
+.log-note::placeholder{color:var(--hint);}
+.save-btn{width:100%;padding:14px;background:var(--a);color:#0e0e0f;border:none;border-radius:12px;font-size:15px;font-weight:700;margin-top:8px;transition:opacity .2s;}
+.save-btn:active{opacity:0.8;}
+
+/* STORICO */
+.stor-sec{padding:1rem 1.25rem 0;}
+.sess-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;overflow:hidden;}
+.sess-hdr{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.sess-date{font-size:13px;font-weight:600;}
+.sess-badge{font-size:10px;font-family:'DM Mono',monospace;padding:3px 10px;border-radius:100px;}
+.ba{background:rgba(128,212,240,0.1);color:var(--b);}
+.bb{background:rgba(200,240,128,0.08);color:var(--a);}
+.bc{background:rgba(240,184,128,0.08);color:var(--c);}
+.sess-body{display:none;padding:0 14px 12px;}
+.sess-body.open{display:block;}
+.sess-ex{margin-top:10px;border-top:1px solid var(--border);padding-top:8px;}
+.sess-ex-name{font-size:12px;font-weight:600;margin-bottom:4px;}
+.sess-serie{display:flex;gap:8px;font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:2px;}
+.sess-serie b{color:var(--text);font-weight:400;}
+.sess-note{font-size:11px;color:var(--hint);font-style:italic;margin-top:3px;}
+.del-btn{font-size:10px;color:var(--red);background:none;border:none;font-family:'DM Mono',monospace;padding:0;letter-spacing:0.04em;}
+.empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:13px;line-height:1.8;}
+
+/* PROGRESSI */
+.prog-sec{padding:1rem 1.25rem 0;}
+.prog-select{width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:13px;padding:10px 14px;outline:none;appearance:none;margin-bottom:1.25rem;}
+.best-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.best-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.best-label{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:0.05em;margin-bottom:4px;}
+.best-val{font-size:20px;font-weight:700;color:var(--a);}
+.best-unit{font-size:10px;color:var(--muted);}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;}
+.chart-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px;}
+.chart-wrap{position:relative;height:200px;}
+.no-data{text-align:center;padding:2rem;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+
+<div id="pg-scheda" class="page active">
+  <div class="ph"><div class="ph-label">GreenTheory · La tua scheda</div><div class="ph-title">Piano <span>definizione</span></div></div>
+  <div class="dtabs" id="dtabs"></div>
+  <div id="dcontents"></div>
+</div>
+
+<div id="pg-log" class="page">
+  <div class="ph"><div class="ph-label">Registra allenamento</div><div class="ph-title">Log <span>sessione</span></div></div>
+  <div class="log-sec">
+    <div class="lday-sel" id="lday-sel"></div>
+    <div id="log-list"></div>
+    <button class="save-btn" onclick="saveSession()">Salva sessione</button>
+  </div>
+</div>
+
+<div id="pg-storico" class="page">
+  <div class="ph"><div class="ph-label">Cronologia</div><div class="ph-title">Storico <span>sessioni</span></div></div>
+  <div class="stor-sec" id="stor-list"></div>
+</div>
+
+<div id="pg-progressi" class="page">
+  <div class="ph"><div class="ph-label">Evoluzione pesi</div><div class="ph-title">I tuoi <span>progressi</span></div></div>
+  <div class="prog-sec">
+    <select class="prog-select" id="prog-sel" onchange="renderProgressi()"><option value="">Seleziona un esercizio...</option></select>
+    <div class="best-grid" id="best-grid"></div>
+    <div class="chart-card" id="chart-card" style="display:none;">
+      <div class="chart-title">Peso massimo per sessione (kg)</div>
+      <div class="chart-wrap"><canvas id="prog-chart"></canvas></div>
+    </div>
+    <div class="no-data" id="no-data">Seleziona un esercizio per vedere i progressi</div>
+  </div>
+</div>
+
+<nav class="bnav">
+  <button class="bnav-btn active" id="nb-scheda" onclick="showPage('scheda',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Scheda
+  </button>
+  <button class="bnav-btn" id="nb-log" onclick="showPage('log',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="14"/></svg>
+    Log
+  </button>
+  <button class="bnav-btn" id="nb-storico" onclick="showPage('storico',this)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Storico
+  </button>
+  <button class="bnav-btn" id="nb-progressi" onclick="showPage('progressi',this)">
+    <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+    Progressi
+  </button>
+</nav>
+
+<script>
+var G={
+  a:{label:'Giorno A',title:'Petto · Spalle · Tricipiti',warm:'Riscaldamento — 5 min tapis roulant 5–6 km/h',cardio:'Cardio finale — 20 min ellittica o tapis roulant · 120–140 bpm',
+    ex:[
+      {n:'Chest press',t:'mac',s:3,r:'12–15',rc:'60s',p:'10–15 kg',desc:'Macchina seduta con due maniglie che spingi in avanti. Simula la panca piana su binario guidato.',how:'Regola il sedile: maniglie all\'altezza dei capezzoli. Scapole schiacciate contro lo schienale. Spingi espirando, torna lento inspirando. Non alzare le spalle.',mus:'Petto (gran pettorale), spalle anteriori, tricipiti.',yt:'chest+press+macchina+tutorial+italiano'},
+      {n:'Pec deck / Butterfly',t:'mac',s:3,r:'12–15',rc:'60s',p:'8–12 kg',desc:'Macchina seduta con braccia laterali su cui appoggi i gomiti. Si chiude davanti come una farfalla.',how:'Appoggia gli avambracci sulle imbottiture. Chiudi davanti contraendo il petto, trattieni 1 sec, apri lentamente. Non andare troppo indietro.',mus:'Petto (gran pettorale), spalle anteriori.',yt:'pec+deck+butterfly+tutorial+italiano'},
+      {n:'Shoulder press (macchina)',t:'mac',s:3,r:'12–15',rc:'60s',p:'8–12 kg',desc:'Macchina seduta con maniglie sopra le spalle. Si spinge verso l\'alto.',how:'Maniglie a livello spalle. Spingi su senza alzare le spalle verso le orecchie. Scendi lento, non sotto il mento.',mus:'Spalle (deltoide anteriore e laterale), tricipiti.',yt:'shoulder+press+macchina+tutorial+italiano'},
+      {n:'Alzate laterali ai cavi',t:'cav',s:3,r:'12–15',rc:'60s',p:'4–6 kg/lato',desc:'In piedi accanto alla torre cavi bassa. Sollevi il braccio lateralmente con tensione costante.',how:'Braccio leggermente flesso, portalo fino all\'altezza della spalla (non oltre). Lento in salita e discesa. Non dondolare.',mus:'Spalle laterali (deltoide medio).',yt:'alzate+laterali+cavi+tutorial+italiano'},
+      {n:'Pushdown tricipiti cavi',t:'cav',s:3,r:'12–15',rc:'60s',p:'7–10 kg',desc:'In piedi davanti alla torre cavi alta. Spingi la corda verso il basso estendendo i gomiti.',how:'Gomiti stretti ai fianchi e fermi — si muovono solo gli avambracci. Spingi fino a estensione completa, risali controllato.',mus:'Tricipiti (tutte e tre le teste).',yt:'pushdown+tricipiti+cavi+tutorial+italiano'},
+      {n:'Tricipiti macchina',t:'mac',s:3,r:'12–15',rc:'60s',p:'8–10 kg',desc:'Macchina seduta con gomiti su imbottitura. Spingi le maniglie verso il basso.',how:'Gomiti sull\'imbottitura e fermi. Estendi le braccia verso il basso, risali lento senza rimbalzare.',mus:'Tricipiti.',yt:'tricipiti+macchina+tutorial+italiano'},
+      {n:'Crunch macchina addominali',t:'mac',s:3,r:'15',rc:'45s',p:'8–12 kg',desc:'Macchina seduta che flette il busto in avanti contro resistenza.',how:'Aggancia le maniglie vicino alla testa. Fletti il busto contraendo gli addominali — non tirare con le braccia.',mus:'Retto addominale.',yt:'crunch+macchina+addominali+tutorial+italiano'},
+    ]},
+  b:{label:'Giorno B',title:'Schiena · Bicipiti',warm:'Riscaldamento — 5 min tapis roulant 5–6 km/h',cardio:'Cardio finale — 20 min ellittica o cyclette · intensità media',
+    ex:[
+      {n:'Lat machine (presa larga)',t:'mac',s:3,r:'12–15',rc:'60s',p:'20–25 kg',desc:'Stazione con cavo alto e barra orizzontale. Sei seduto con cosce bloccate e tiri verso il petto.',how:'Impugna la barra larga. Tira verso il petto con gomiti in basso e all\'indietro. Non dondolare. Risali lento.',mus:'Dorsali (gran dorsale), bicipiti, romboidi.',yt:'lat+machine+dorsali+tutorial+italiano+esecuzione'},
+      {n:'Rematore ai cavi seduto',t:'cav',s:3,r:'12–15',rc:'60s',p:'15–20 kg',desc:'Seduto davanti alla torre cavi bassa. Maniglia a V verso il ventre.',how:'Schiena dritta sempre. Tira verso l\'ombelico con gomiti all\'indietro stringendo le scapole. Trattieni 1 sec, distendi lento.',mus:'Dorsali, romboidi, trapezio medio, bicipiti.',yt:'rematore+cavi+seduto+tutorial+italiano'},
+      {n:'Row machine (macchina schiena)',t:'mac',s:3,r:'12–15',rc:'60s',p:'15–20 kg',desc:'Macchina con petto su supporto anteriore. Impedisce di dondolare — ideale per imparare.',how:'Appoggia il petto al supporto. Tira con gomiti all\'indietro. Distendi lento. Il petto resta sempre appoggiato.',mus:'Dorsali, romboidi, trapezio, bicipiti.',yt:'row+machine+macchina+schiena+tutorial+italiano'},
+      {n:'Pullover ai cavi',t:'cav',s:3,r:'12–15',rc:'60s',p:'12–17 kg',desc:'In piedi davanti alla torre alta. Tiri la corda dall\'alto verso il basso. Isola la parte bassa dei dorsali.',how:'Busto leggermente inclinato, braccia tese. Tira verso le cosce. Il movimento parte dalle spalle, non dai gomiti.',mus:'Gran dorsale (parte bassa), dentato anteriore.',yt:'pullover+cavi+dorsali+tutorial+italiano'},
+      {n:'Curl bicipiti macchina',t:'mac',s:3,r:'12–15',rc:'60s',p:'8–12 kg',desc:'Macchina seduta con braccio su piano inclinato. Isola il bicipite.',how:'Gomito sempre fermo sull\'imbottitura. Fletti verso la spalla, scendi lento. Non alzare la spalla.',mus:'Bicipiti, brachiale.',yt:'curl+bicipiti+macchina+panca+scott+tutorial+italiano'},
+      {n:'Curl ai cavi — martello',t:'cav',s:3,r:'12–15',rc:'60s',p:'5–8 kg/lato',desc:'In piedi ai cavi bassi. Presa con pollice verso l\'alto (martello).',how:'Gomiti stretti ai fianchi e fermi. Fletti verso le spalle, scendi lento. Lavora anche l\'avambraccio esterno.',mus:'Bicipiti, brachioradiale.',yt:'curl+martello+cavi+tutorial+italiano'},
+      {n:'Obliqui macchina (rotazione)',t:'mac',s:3,r:'15',rc:'45s',p:'8–12 kg',desc:'Macchina seduta. Ruoti il busto a destra e sinistra con resistenza.',how:'Blocca i fianchi. Ruota il busto con gli addominali laterali. Tutte le rip per un lato, poi cambia.',mus:'Obliqui addominali.',yt:'macchina+obliqui+rotazione+tutorial+italiano'},
+    ]},
+  c:{label:'Giorno C',title:'Gambe · Glutei',warm:'Riscaldamento — 5 min cyclette resistenza bassa',cardio:'Cardio finale — 25 min tapis roulant in salita · inclinazione 4–6%',
+    ex:[
+      {n:'Leg press',t:'mac',s:4,r:'12–15',rc:'60s',p:'30–40 kg',desc:'Seduto con schiena reclinata, spingi piattaforma inclinata con i piedi. Esercizio principale per le gambe.',how:'Piedi alla larghezza delle spalle. Scendi con ginocchia verso il petto senza superare le punte. Spingi senza bloccare le ginocchia.',mus:'Quadricipiti, glutei, femorali.',yt:'leg+press+tutorial+italiano+esecuzione+corretta'},
+      {n:'Leg extension (quadricipiti)',t:'mac',s:3,r:'12–15',rc:'60s',p:'10–15 kg',desc:'Seduto, piedi sotto un rullo. Estendi le gambe verso l\'alto. Isola i quadricipiti.',how:'Glutei ben appoggiati. Estendi fino in alto, contrai per 1 sec, scendi lento. Non scattare.',mus:'Quadricipiti (parte anteriore).',yt:'leg+extension+tutorial+italiano+esecuzione'},
+      {n:'Leg curl (femorali)',t:'mac',s:3,r:'12–15',rc:'60s',p:'10–15 kg',desc:'Sdraiato a pancia in giù. Fletti le ginocchia verso i glutei.',how:'Caviglie sotto il rullo. Fletti verso i glutei, scendi lento. Non alzare i fianchi.',mus:'Femorali (bicipite femorale, semitendinoso).',yt:'leg+curl+tutorial+italiano+femorali'},
+      {n:'Abductor (abduttori)',t:'mac',s:3,r:'15',rc:'60s',p:'15–20 kg',desc:'Seduto con cuscinetti all\'esterno delle ginocchia. Apri le gambe verso l\'esterno.',how:'Schiena dritta. Apri il più possibile, trattieni 1 sec, chiudi lento. Non rimbalzare.',mus:'Abduttori, gluteo medio.',yt:'abductor+macchina+tutorial+italiano'},
+      {n:'Adductor (adduttori)',t:'mac',s:3,r:'15',rc:'60s',p:'15–20 kg',desc:'Seduto con cuscinetti all\'interno delle ginocchia. Chiudi le gambe verso il centro.',how:'Schiena dritta. Chiudi le gambe, trattieni 1 sec, riapri lento.',mus:'Adduttori (interno coscia).',yt:'adductor+macchina+tutorial+italiano'},
+      {n:'Hip thrust macchina (glutei)',t:'mac',s:3,r:'15',rc:'60s',p:'20–25 kg',desc:'Macchina con cuscinetto sulla spalla. GreenTheory ce l\'ha con i macchinari Panatta.',how:'Spalla su imbottitura alta. Spingi il bacino verso l\'alto contraendo i glutei, trattieni 1 sec in cima, scendi lento.',mus:'Glutei (grande gluteo), femorali.',yt:'hip+thrust+macchina+tutorial+italiano+glutei'},
+      {n:'Calf press (polpacci)',t:'mac',s:3,r:'20',rc:'45s',p:'25–35 kg',desc:'Sulla leg press spingi solo con le punte. Oppure macchina apposita in piedi.',how:'Spingi con le punte il più in alto possibile, poi scendi fino allo stiramento. Lento — non rimbalzare.',mus:'Polpacci (gastrocnemio e soleo).',yt:'calf+press+polpacci+tutorial+italiano'},
+    ]},
+};
+
+var sessions=JSON.parse(localStorage.getItem('gt_v2')||'[]');
+var curDay='a', curLogDay='a', progChart=null;
+function save(){localStorage.setItem('gt_v2',JSON.stringify(sessions));}
+
+// ── SCHEDA ──
+function buildScheda(){
+  var tabs=document.getElementById('dtabs'), conts=document.getElementById('dcontents');
+  tabs.innerHTML=''; conts.innerHTML='';
+  ['a','b','c'].forEach(function(d){
+    var g=G[d];
+    var btn=document.createElement('button');
+    btn.className='dtab'; btn.id='dt-'+d;
+    btn.textContent=g.label+' — '+g.title.split('·')[0].trim();
+    btn.onclick=function(){switchDay(d);};
+    tabs.appendChild(btn);
+    var sec=document.createElement('div');
+    sec.className='dcontent'; sec.id='dc-'+d;
+    sec.innerHTML='<div class="warm-bar">'+g.warm+'</div>'+
+      '<div class="col-hdr"><span>Esercizio</span><span>Ser.</span><span>Rip.</span><span>Rec.</span><span>Peso</span></div>'+
+      g.ex.map(function(ex,i){
+        var id='de-'+d+'-'+i;
+        return '<div class="ex-block">'+
+          '<div class="ex-row" onclick="togDetail(\''+id+'\')">'+
+            '<div><div class="ex-name">'+ex.n+'</div><span class="ex-tag '+(ex.t==='mac'?'tmac':'tcav')+'">'+(ex.t==='mac'?'Macchina':'Cavi')+'</span></div>'+
+            '<div class="ex-v">'+ex.s+'</div><div class="ex-v">'+ex.r+'</div><div class="ex-v">'+ex.rc+'</div>'+
+            '<div class="ex-peso">'+ex.p+'</div>'+
+          '</div>'+
+          '<div class="ex-detail" id="'+id+'">'+
+            '<div class="dcard">'+
+              '<div class="dsec">Cos\'è</div><div class="dtxt">'+ex.desc+'</div>'+
+              '<div class="dsec">Come si usa</div><div class="dhow">'+ex.how+'</div>'+
+              '<div class="dsec">Muscoli</div><div class="dmus">'+ex.mus+'</div>'+
+              '<a class="yt-btn" href="https://www.youtube.com/results?search_query='+ex.yt+'" target="_blank">'+
+                '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>'+
+                'Cerca su YouTube</a>'+
+            '</div></div></div>';
+      }).join('')+
+      '<div class="cardio-note">'+g.cardio+'</div>';
+    conts.appendChild(sec);
+  });
+  switchDay('a');
+}
+function switchDay(d){
+  curDay=d;
+  document.querySelectorAll('.dtab').forEach(function(t){t.className='dtab';});
+  document.querySelectorAll('.dcontent').forEach(function(c){c.classList.remove('active');});
+  document.getElementById('dt-'+d).className='dtab d'+d;
+  document.getElementById('dc-'+d).classList.add('active');
+}
+function togDetail(id){document.getElementById(id).classList.toggle('open');}
+
+// ── LOG ──
+function buildLog(){
+  var sel=document.getElementById('lday-sel'); sel.innerHTML='';
+  ['a','b','c'].forEach(function(d){
+    var btn=document.createElement('button');
+    btn.className='lday-btn'; btn.id='lb-'+d;
+    btn.textContent=G[d].label;
+    btn.onclick=function(){switchLogDay(d);};
+    sel.appendChild(btn);
+  });
+  switchLogDay('a');
+}
+function switchLogDay(d){
+  curLogDay=d;
+  document.querySelectorAll('.lday-btn').forEach(function(b){b.className='lday-btn';});
+  document.getElementById('lb-'+d).className='lday-btn s'+d;
+  var g=G[d], el=document.getElementById('log-list');
+  el.innerHTML=g.ex.map(function(ex,i){
+    var rows='<div class="log-series-grid"><div></div><div class="log-series-hdr">KG</div><div class="log-series-hdr">RIP</div>';
+    for(var s=1;s<=ex.s;s++){
+      rows+='<div class="snum">'+s+'</div>'+
+        '<input class="log-input" type="number" id="lkg-'+i+'-'+s+'" placeholder="es. 10" step="0.5" min="0">'+
+        '<input class="log-input" type="number" id="lrp-'+i+'-'+s+'" placeholder="es. 12" min="0" max="50">';
+    }
+    rows+='</div>';
+    return '<div class="log-ex-card">'+
+      '<div class="log-ex-name">'+ex.n+'<span class="ex-tag '+(ex.t==='mac'?'tmac':'tcav')+'">'+(ex.t==='mac'?'Macchina':'Cavi')+'</span></div>'+
+      rows+
+      '<textarea class="log-note" id="lnt-'+i+'" placeholder="Note (facoltativo)..."></textarea>'+
+    '</div>';
+  }).join('');
+}
+function saveSession(){
+  var d=curLogDay, g=G[d], exArr=[], hasData=false;
+  g.ex.forEach(function(ex,i){
+    var serie=[];
+    for(var s=1;s<=ex.s;s++){
+      var kg=parseFloat(document.getElementById('lkg-'+i+'-'+s).value)||null;
+      var rip=parseInt(document.getElementById('lrp-'+i+'-'+s).value)||null;
+      if(kg||rip) hasData=true;
+      serie.push({kg:kg,rip:rip});
+    }
+    var note=document.getElementById('lnt-'+i).value.trim();
+    if(note) hasData=true;
+    exArr.push({nome:ex.n,serie:serie,note:note});
+  });
+  if(!hasData){alert('Inserisci almeno un dato prima di salvare!');return;}
+  sessions.unshift({id:Date.now(),day:d,date:new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),ts:Date.now(),esercizi:exArr});
+  save(); buildProgSel(); alert('Sessione salvata!'); switchLogDay(d);
+}
+
+// ── STORICO ──
+function renderStorico(){
+  var el=document.getElementById('stor-list');
+  if(!sessions.length){el.innerHTML='<div class="empty">Nessuna sessione ancora.<br>Vai su <b>Log</b> per registrare il tuo primo allenamento!</div>';return;}
+  el.innerHTML=sessions.map(function(sess,si){
+    var g=G[sess.day];
+    var exHtml=sess.esercizi.map(function(ex){
+      var hasData=ex.serie.some(function(s){return s.kg||s.rip;});
+      if(!hasData&&!ex.note) return '';
+      return '<div class="sess-ex">'+
+        '<div class="sess-ex-name">'+ex.nome+'</div>'+
+        ex.serie.map(function(s,i){
+          if(!s.kg&&!s.rip) return '';
+          return '<div class="sess-serie">Serie '+(i+1)+': '+
+            (s.kg?'<b>'+s.kg+' kg</b>':'—')+' · '+
+            (s.rip?'<b>'+s.rip+' rip</b>':'—')+
+          '</div>';
+        }).join('')+
+        (ex.note?'<div class="sess-note">'+ex.note+'</div>':'')+
+      '</div>';
+    }).join('');
+    return '<div class="sess-card">'+
+      '<div class="sess-hdr" onclick="togSess(\'ss-'+si+'\')">'+
+        '<div class="sess-date">'+sess.date+'</div>'+
+        '<div style="display:flex;align-items:center;gap:8px;">'+
+          '<span class="sess-badge b'+sess.day+'">'+g.label+'</span>'+
+          '<button class="del-btn" onclick="delSess(event,'+si+')">elimina</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="sess-body" id="ss-'+si+'">'+exHtml+'</div>'+
+    '</div>';
+  }).join('');
+}
+function togSess(id){document.getElementById(id).classList.toggle('open');}
+function delSess(e,i){e.stopPropagation();if(!confirm('Eliminare questa sessione?'))return;sessions.splice(i,1);save();renderStorico();buildProgSel();}
+
+// ── PROGRESSI ──
+function buildProgSel(){
+  var sel=document.getElementById('prog-sel');
+  var cur=sel.value, all={};
+  sessions.forEach(function(sess){sess.esercizi.forEach(function(ex){if(ex.serie.some(function(s){return s.kg;})) all[ex.nome]=true;});});
+  sel.innerHTML='<option value="">Seleziona un esercizio...</option>';
+  Object.keys(all).sort().forEach(function(n){
+    var o=document.createElement('option');
+    o.value=n; o.textContent=n; if(n===cur) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+function renderProgressi(){
+  var name=document.getElementById('prog-sel').value;
+  var cc=document.getElementById('chart-card'), nd=document.getElementById('no-data'), bg=document.getElementById('best-grid');
+  if(!name){cc.style.display='none';nd.style.display='block';nd.textContent='Seleziona un esercizio per vedere i progressi';bg.innerHTML='';return;}
+  var pts=[];
+  sessions.slice().reverse().forEach(function(sess){
+    sess.esercizi.forEach(function(ex){
+      if(ex.nome===name){
+        var kgs=ex.serie.map(function(s){return s.kg;}).filter(Boolean);
+        if(kgs.length) pts.push({date:sess.date.split(' ').slice(0,3).join(' '),maxKg:Math.max.apply(null,kgs),ts:sess.ts});
+      }
+    });
+  });
+  if(!pts.length){cc.style.display='none';nd.style.display='block';nd.textContent='Nessun dato per questo esercizio';bg.innerHTML='';return;}
+  var kgs=pts.map(function(p){return p.maxKg;});
+  var best=Math.max.apply(null,kgs), last=pts[pts.length-1].maxKg;
+  var prog=pts.length>1?(last-pts[0].maxKg).toFixed(1):0;
+  bg.innerHTML=
+    '<div class="best-card"><div class="best-label">Record</div><div class="best-val">'+best+'</div><div class="best-unit">kg</div></div>'+
+    '<div class="best-card"><div class="best-label">Ultima</div><div class="best-val">'+last+'</div><div class="best-unit">kg</div></div>'+
+    '<div class="best-card"><div class="best-label">Progressione</div><div class="best-val" style="color:'+(prog>=0?'var(--green)':'var(--red)')+'">'+( prog>=0?'+':'')+prog+'</div><div class="best-unit">kg totali</div></div>';
+  cc.style.display='block'; nd.style.display='none';
+  if(progChart){progChart.destroy();}
+  progChart=new Chart(document.getElementById('prog-chart').getContext('2d'),{
+    type:'line',
+    data:{labels:pts.map(function(p){return p.date;}),datasets:[{label:'kg',data:pts.map(function(p){return p.maxKg;}),borderColor:'#c8f080',backgroundColor:'rgba(200,240,128,0.07)',borderWidth:2,pointBackgroundColor:'#c8f080',pointRadius:5,pointHoverRadius:7,fill:true,tension:0.3}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e1e21',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0efe8',bodyColor:'#7a7870',padding:10,callbacks:{label:function(c){return c.parsed.y+' kg';}}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#44433f',font:{size:10,family:'DM Mono'},maxRotation:30}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#44433f',font:{size:10,family:'DM Mono'},callback:function(v){return v+' kg';}}}}
+    }
+  });
+}
+
+// ── NAV ──
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.bnav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('pg-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='storico') renderStorico();
+  if(name==='progressi'){buildProgSel();renderProgressi();}
+}
+
+buildScheda(); buildLog(); buildProgSel();
+</script>
+</body>
+</html>
